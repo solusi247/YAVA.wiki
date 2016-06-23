@@ -88,16 +88,16 @@ root       soft    nproc     unlimited
 
 * Disable SELINUX
 
-```
+  ```
 [root@yava00 ~]# for i in `cat all-nodes.txt`; do ssh root@${i} "setenforce 0"; done
 [root@yava00 ~]# for i in `cat all-nodes.txt`; do ssh root@${i} "sed -i 's/SELINUX=enforcing/SELINUX=disabled/g' /etc/selinux/config"; done
-```
+  ```
 
 * Disable iptables
 
-```
+  ```
 [root@yava00 ~]# for i in `cat all-nodes.txt`; do ssh root@${i} "systemctl stop firewalld && systemctl disable firewalld"; done
-```
+  ```
 
 * Adjust kernel parameter for Hadoop
   - Disable ipv6
@@ -131,9 +131,6 @@ net.ipv6.conf.lo.disable_ipv6 = 1
 
   ```
 # Disable THP
-if test -f /sys/kernel/mm/transparent_hugepage/enabled; then
-   echo never > /sys/kernel/mm/transparent_hugepage/enabled
-fi
 if test -f /sys/kernel/mm/transparent_hugepage/defrag; then
    echo never > /sys/kernel/mm/transparent_hugepage/defrag
 fi
@@ -145,7 +142,68 @@ fi
   ```
 
 * Configure CentOS local repo
+
+  Install `httpd` di Master yava00: `yum install httpd`
+
+  Mount CentOS ISO di `RootDirectory` httpd:
+  
+  ```
+[root@yava00 ~]# mkdir -p /var/www/html/CentOS7
+[root@yava00 ~]# mount -o loop /root/CentOS-7.2-x86_64-Everything-1511.iso /var/www/html/CentOS7
+  ```
+
+  Agar selalu di mount saat reboot, tambahkan di `/etc/fstab`:
+
+  ```
+# CentOS local repo
+/root/CentOS-7.2-x86_64-Everything-1511.iso /var/www/html/CentOS7 iso9660 ro,auto,loop 0 0
+  ```
+
+  Tambahkan file `CentOS-Local.repo` di `/etc/yum.repos.d` yang berisi:
+
+  ```
+[c7-local]
+name=CentOS-$releasever - Local
+baseurl=http://yava00/CentOS7/
+gpgcheck=0
+enabled=1
+  ```
+
+  Copy ke worker nodes:
+
+  ```
+  [root@yava00 ~]# for i in `cat worker-nodes.txt`; do rsync -avz /etc/yum.repos.d/CentOS-Local.repo root@${i}:/etc/yum.repos.d/CentOS-Local.repo; done
+  ```
+
 * Install JDK
+
+Install OpenJDK 1.7 on all nodes.
+
+```
+[root@yava00 ~]# for i in `cat all-nodes.txt`; do ssh root@${i} "yum install -y -q java-1.7.0-openjdk java-1.7.0-openjdk-devel"
+```
+
 * Enable NTP
+
+Install `ntp` on all nodes
+
+```
+[root@yava00 ~]# for i in `cat all-nodes.txt`; do ssh root@${i} "yum install -q -y ntp"; done
+```
+
+Start and enable service ntp on all nodes
+
+```
+[root@yava00 ~]# for i in `cat all-nodes.txt`; do ssh root@${i} "systemctl start ntpd && systemctl enable ntpd"; done
+```
+
+Pastikan jam-nya sama di semua node
+
+```
+[root@yava00 ~]# for i in `cat all-nodes.txt`; do ssh root@${i} "date"; done
+```
+
+* Reboot (jika diperlukan)
+
 
 # Installation
