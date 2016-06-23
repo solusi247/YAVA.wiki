@@ -9,8 +9,9 @@
 # Prerequisite
 
 * CentOS ISO Everything (~ 7 GB)
-* YAVA local repo
+* YAVA local repo (YAVA, YAVA_UTILS, ambari)
 
+  [[images/yava-repo.png]]
 
 # Preparation
 
