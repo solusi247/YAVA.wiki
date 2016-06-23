@@ -95,7 +95,7 @@ root       soft    nproc     unlimited
 * Disable iptables
 
   ```
-[root@yava00 ~]# for i in `cat all-nodes.txt`; do ssh root@${i} "systemctl stop firewalld && systemctl disable firewalld"; done
+  [root@yava00 ~]# for i in `cat all-nodes.txt`; do ssh root@${i} "systemctl stop firewalld && systemctl disable firewalld"; done
   ```
 
 * Adjust kernel parameter for Hadoop
@@ -121,7 +121,7 @@ net.ipv6.conf.lo.disable_ipv6 = 1
 
   Copy ke worker node:
   ```
-[root@yava00 ~]# for i in `cat worker-nodes.txt`; do rsync -avz /etc/sysctl.conf root@${i}:/etc/sysctl.conf; done
+  [root@yava00 ~]# for i in `cat worker-nodes.txt`; do rsync -avz /etc/sysctl.conf root@${i}:/etc/sysctl.conf; done
   ```
 
 * Disable Transparent Huge Pages (THP)
@@ -137,7 +137,7 @@ fi
 
   Copy ke worker node:
   ```
-[root@yava00 ~]# for i in `cat worker-nodes.txt`; do rsync -avz /etc/rc.local root@${i}:/etc/rc.local; done
+  [root@yava00 ~]# for i in `cat worker-nodes.txt`; do rsync -avz /etc/rc.local root@${i}:/etc/rc.local; done
   ```
 
 * Configure [CentOS Local Repository](https://github.com/solusi247/YAVA/wiki/CentOS-Local-Repository)
@@ -145,31 +145,31 @@ fi
  
 * Install JDK
 
-Install OpenJDK 1.7 on all nodes.
+  Install OpenJDK 1.7 on all nodes.
 
-```
-[root@yava00 ~]# for i in `cat all-nodes.txt`; do ssh root@${i} "yum install -y -q java-1.7.0-openjdk java-1.7.0-openjdk-devel"
-```
+  ```
+  [root@yava00 ~]# for i in `cat all-nodes.txt`; do ssh root@${i} "yum install -y -q java-1.7.0-openjdk java-1.7.0-openjdk-devel"
+  ```
 
 * Enable NTP
 
-Install `ntp` on all nodes
+  Install `ntp` on all nodes
 
-```
-[root@yava00 ~]# for i in `cat all-nodes.txt`; do ssh root@${i} "yum install -q -y ntp"; done
-```
+  ```
+  [root@yava00 ~]# for i in `cat all-nodes.txt`; do ssh root@${i} "yum install -q -y ntp"; done
+  ```
 
-Start and enable service ntp on all nodes
+  Start and enable service ntp on all nodes
 
-```
-[root@yava00 ~]# for i in `cat all-nodes.txt`; do ssh root@${i} "systemctl start ntpd && systemctl enable ntpd"; done
-```
+  ```
+  [root@yava00 ~]# for i in `cat all-nodes.txt`; do ssh root@${i} "systemctl start ntpd && systemctl enable ntpd"; done
+  ```
 
-Pastikan jam-nya sama di semua node
+  Pastikan jam-nya sama di semua node
 
-```
-[root@yava00 ~]# for i in `cat all-nodes.txt`; do ssh root@${i} "date"; done
-```
+  ```
+  [root@yava00 ~]# for i in `cat all-nodes.txt`; do ssh root@${i} "date"; done
+  ```
 
 * Reboot (jika diperlukan)
 
