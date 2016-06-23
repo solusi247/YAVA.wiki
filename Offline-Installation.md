@@ -9,6 +9,9 @@
 # Prerequisite
 
 * CentOS ISO Everything (~ 7 GB)
+  
+  Configure [CentOS Local Repository](https://github.com/solusi247/YAVA/wiki/CentOS-Local-Repository)
+
 * YAVA local repo (YAVA, YAVA_UTILS, ambari)
 
   [[images/yava-repo.png]]
@@ -139,10 +142,11 @@ fi
   ```
   [root@yava00 ~]# for i in `cat worker-nodes.txt`; do rsync -avz /etc/rc.local root@${i}:/etc/rc.local; done
   ```
-
+ 
 * Configure [CentOS Local Repository](https://github.com/solusi247/YAVA/wiki/CentOS-Local-Repository)
 
- 
+* Configure [YAVA Local Repository](https://github.com/solusi247/YAVA/wiki/YAVA-Local-Repository)
+
 * Install JDK
 
   Install OpenJDK 1.7 on all nodes.
@@ -170,6 +174,7 @@ fi
   ```
   [root@yava00 ~]# for i in `cat all-nodes.txt`; do ssh root@${i} "date"; done
   ```
+
 
 * Reboot (jika diperlukan)
 
