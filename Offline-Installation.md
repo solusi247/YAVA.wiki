@@ -40,12 +40,14 @@
 10.1.80.162     yava02.solusi247.com    yava02
     ```
 
-    Copy ke semua node
+    Copy ke worker node
+
     ```
-[root@yava00 ~]# for i in `cat all-nodes.txt`; do rsync -avz /etc/hosts root@${i}:/etc/hosts; done
+    [root@yava00 ~]# for i in `cat worker-nodes.txt`; do rsync -avz /etc/hosts root@${i}:/etc/hosts; done
     ```
 
     Cek baik forward maupun reverse
+
     ```
 [root@yava00 ~]# getent hosts yava01
 10.1.80.161     yava01.solusi247.com yava01
@@ -56,14 +58,94 @@
     ```
 
   - Untuk large cluster harus menggunakan DNS server seperti `BIND` atau `dnsmasq`
+
 * Enable NSCD
+
+  Gunakan di large cluster saja.
+
+* Setting `ulimit`
+
+  Tambah max untuk `nproc` dan `nofiles` menjadi 32000
+  
+  ```
+[root@yava00 ~]# cat /etc/security/limits.d/20-nproc.conf
+# Default limit for number of user's processes to prevent
+# accidental fork bombs.
+# See rhbz #432903 for reasoning.
+
+*          soft    nproc     32000
+*          hard    nproc     32000
+*          soft    nofile     32000
+*          hard    nofile     32000
+root       soft    nproc     unlimited
+  ```
+
+  Copy ke worker nodes
+
+  ```
+[root@yava00 ~]# for i in `cat worker-nodes.txt`; do rsync -avz /etc/security/limits.d/20-nproc.conf root@${i}:/etc/security/limits.d/20-nproc.conf; done
+  ```
+
+* Disable SELINUX
+
+```
+[root@yava00 ~]# for i in `cat all-nodes.txt`; do ssh root@${i} "setenforce 0"; done
+[root@yava00 ~]# for i in `cat all-nodes.txt`; do ssh root@${i} "sed -i 's/SELINUX=enforcing/SELINUX=disabled/g' /etc/selinux/config"; done
+```
+
+* Disable iptables
+
+```
+[root@yava00 ~]# for i in `cat all-nodes.txt`; do ssh root@${i} "systemctl stop firewalld && systemctl disable firewalld"; done
+```
+
+* Adjust kernel parameter for Hadoop
+  - Disable ipv6
+  - Set swappiness = 1
+
+  Tambahkan baris berikut di `/etc/sysctl.conf` lalu jalankan `sysctl -p`
+  ```
+########################
+### Hadoop kernel tuning
+#######################
+vm.swappiness = 1
+
+# Disable ipv6
+net.ipv6.conf.all.disable_ipv6 = 1
+net.ipv6.conf.default.disable_ipv6 = 1
+net.ipv6.conf.lo.disable_ipv6 = 1
+
+##############################
+### end of Hadoop kernel tuning
+#############################
+  ```
+
+  Copy ke worker node:
+  ```
+[root@yava00 ~]# for i in `cat worker-nodes.txt`; do rsync -avz /etc/sysctl.conf root@${i}:/etc/sysctl.conf; done
+  ```
+
+* Disable Transparent Huge Pages (THP)
+
+  Tambahkan baris berikut di `/etc/rc.local`:
+
+  ```
+# Disable THP
+if test -f /sys/kernel/mm/transparent_hugepage/enabled; then
+   echo never > /sys/kernel/mm/transparent_hugepage/enabled
+fi
+if test -f /sys/kernel/mm/transparent_hugepage/defrag; then
+   echo never > /sys/kernel/mm/transparent_hugepage/defrag
+fi
+  ```
+
+  Copy ke worker node:
+  ```
+[root@yava00 ~]# for i in `cat worker-nodes.txt`; do rsync -avz /etc/rc.local root@${i}:/etc/rc.local; done
+  ```
+
 * Configure CentOS local repo
 * Install JDK
-* Setting `ulimit`
-* Disable SELINUX
-* Disable iptables
-* Disable ipv6
-* Enable NSCD
 * Enable NTP
 
 # Installation
