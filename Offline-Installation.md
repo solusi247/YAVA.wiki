@@ -175,6 +175,7 @@ fi
   [root@yava00 ~]# for i in `cat all-nodes.txt`; do ssh root@${i} "date"; done
   ```
 
+* [Format Data Disk](https://github.com/solusi247/YAVA/wiki/Format-Data-Disk)
 
 * Reboot (jika diperlukan)
 
